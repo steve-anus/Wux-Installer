@@ -78,9 +78,10 @@ it. `make clean` removes the build output.
 
 ## Tests
 
-The code that reads and decrypts `.wux` images, its file cleanup, and the GUI
-text layout have host tests that run on a PC under AddressSanitizer and
-UndefinedBehaviorSanitizer:
+The code that reads and decrypts `.wux` images, the whole extraction
+pipeline (run on small generated disc images with throwaway test keys),
+its file cleanup, and the GUI text layout have host tests that run on a PC
+under AddressSanitizer and UndefinedBehaviorSanitizer:
 
 ```sh
 make -C tests/host

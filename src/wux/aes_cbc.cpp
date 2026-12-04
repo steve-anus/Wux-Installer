@@ -18,10 +18,7 @@
 
 #include <cstring>
 
-// Must match tiny_aes.c: these settings decide the layout of struct AES_ctx.
-#define CBC 1
-#define ECB 0
-#define CTR 0
+#include "wux/tiny_aes_config.h"
 extern "C" {
 #include "wux/third_party/tiny-aes/aes.h"
 }

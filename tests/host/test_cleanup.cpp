@@ -1,40 +1,15 @@
+#include "alloc_fail.h"
 #include "check.h"
 #include "wux/cleanup_guard.h"
 #include "wux/key_file.h"
 
 #include <cstdio>
-#include <cstdlib>
 #include <dirent.h>
 #include <fcntl.h>
 #include <new>
 #include <stdexcept>
 #include <string>
 #include <unistd.h>
-
-// Allocation failure on demand: the next g_allocsLeft calls to operator new
-// succeed, the one after throws std::bad_alloc (nothrow forms return null).
-// -1 never fails. Every unaligned new and delete form is replaced, so both
-// sides of each pair come from here.
-static long g_allocsLeft = -1;
-
-void* operator new(std::size_t n) {
-    if (g_allocsLeft == 0) throw std::bad_alloc();
-    if (g_allocsLeft > 0) --g_allocsLeft;
-    void* p = std::malloc(n ? n : 1);
-    if (!p) throw std::bad_alloc();
-    return p;
-}
-void* operator new[](std::size_t n) { return operator new(n); }
-void* operator new(std::size_t n, const std::nothrow_t&) noexcept {
-    try { return operator new(n); } catch (const std::bad_alloc&) { return nullptr; }
-}
-void* operator new[](std::size_t n, const std::nothrow_t&) noexcept {
-    return operator new(n, std::nothrow);
-}
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 
 // The folder remover from src/fs/fs_utils.c, which needs the console SDK;
 // this records the calls instead.
@@ -118,13 +93,13 @@ void testCleanup() {
         bool finished = false;
         for (long k = 0; k < 64 && !finished; ++k) {
             std::vector<unsigned char> out;
-            g_allocsLeft = k;
+            setAllocsLeft(k);
             try {
                 finished = wux::readWhole(p.c_str(), out) == wux::Error::Ok;
             } catch (const std::bad_alloc&) {
                 ++threw;
             }
-            g_allocsLeft = -1;
+            setAllocsLeft(-1);
             CHECK(openFdCount() == before);
             if (finished) CHECK(out.size() == data.size());
         }
