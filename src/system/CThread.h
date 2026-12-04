@@ -52,7 +52,7 @@ public:
 			//! is a coreinit import returning BOOL by Nintendo convention, but
 			//! detection via fields does not depend on that convention.)
 			std::memset(pThread, 0, sizeof(OSThread));
-			int ret = OSCreateThread(pThread, &CThread::threadCallback, 1, (char*)this, pThreadStack+iStackSize, iStackSize, iPriority, iAttributes);
+			int ret = OSCreateThread(pThread, &CThread::threadCallback, 1, this, pThreadStack+iStackSize, iStackSize, iPriority, iAttributes);
 			threadCreated = (pThread->entryPoint ==
 			                 (OSThreadEntryPointFn)&CThread::threadCallback);
 			createRet = ret;
@@ -139,7 +139,7 @@ public:
 	    eAttributePinnedAff         = 0x10
 	};
 private:
-	static int threadCallback(int argc, const char **argv)
+	static int threadCallback(int argc, void *argv)
 	{
 		//! After call to start() continue with the internal function
 		((CThread *) argv)->executeThread();
